@@ -1,0 +1,84 @@
+{# ======================= #}
+{# QUERY PARAMS            #}
+{# ======================= #}
+{% set queryParam = craft.app.request.getQueryParam("query") %}
+
+{# ======================= #}
+{# QUERY LOGIC             #}
+{# ======================= #}
+{% set allEntriesQuery = craft.entries.status(null) %}
+{% set filteredEntriesQuery = clone(allEntriesQuery) %}
+
+{% if queryParam is not null %}
+    {% set filteredEntriesQuery = allEntriesQuery.search(queryParam) %}
+{% endif %}
+
+{% set results = filteredEntriesQuery.all|group('section.name') %}
+
+{# ======================= #}
+{# TEMPLATE                #}
+{# ======================= #}
+{% if results|length %}
+    <div id="cat-search-results" class="cat-toolbar-search-results">
+        <ul class="cat-toolbar-search-results-groups-list">
+            {% for sectionHandle, entries in results %}
+                {% if sectionHandle %}
+                    <li class="cat-toolbar-search-results-groups-list-item">
+                        <div class="cat-toolbar-search-results-groups-list-item-top">
+                            <h2 class="cat-typo-body-md cat-semi-bold">{{ sectionHandle }} ({{ entries|length }})</h2>
+                        </div>
+
+                        <ul class="cat-toolbar-search-results-list">
+                            {% for result in entries %}
+                                {% set url = result.url|default("") %}
+                                {% set title = result.title|default("") %}
+                                {% set status = result.status|default("") %}
+                                {% set thumbField = result.fieldLayout.thumbField %}
+                                {% set thumbnail = null %}
+
+                                {% set thumbField = result.fieldLayout.thumbField %}
+
+                                {% if 
+                                    thumbField and 
+                                    thumbField.className == "craft\\fieldlayoutelements\\CustomField" and 
+                                    thumbField.field and 
+                                    thumbField.field.className == "craft\\fields\\Assets" 
+                                %}
+                                    {% set thumbnail = result[thumbField.field.handle].one.getUrl({ width: 200 }) %}
+                                {% endif %}
+                                
+                                <li class="cat-toolbar-search-results-list-item">
+                                    <article class="cat-toolbar-search-results-card">
+                                        {% if thumbnail %}
+                                            <img src="{{ thumbnail }}">
+                                        {% endif %}
+
+                                        <div class="cat-toolbar-search-results-card-main">
+                                            <p class="cat-typo-body-md">{{ title }}</p>
+
+                                            <a href="{{ url }}" class="cat-toolbar-search-results-card-link">
+                                                <span class="cat-typo-body-sm">{{ "Pagina bekijken"|t }}</span>
+
+                                                {{ svg("@brammortier/craftauthortoolbar/web/icons/circle-arrow-right.svg") }}
+                                            </a>
+                                        </div>                                                
+
+                                        <div class="cat-toolbar-search-results-card-status {{ status }}">
+                                            <div class="cat-toolbar-search-results-card-status-icon"></div>
+
+                                            <p class="cat-typo-body-sm cat-uppercase">{{ status }}</p>
+                                        </div>
+                                    </article>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+{% else %}
+    <div id="cat-search-results" class="cat-toolbar-search-results">
+        {{ "Geen inhoud gevonden"|t }}
+    </div>
+{% endif %}

@@ -1,0 +1,131 @@
+{# ======================= #}
+{# PROPERTIES              #}
+{# ======================= #}
+{% set url = craft.app.request.absoluteUrl %}
+{% set cpEditUrl = entry.cpEditUrl|default("") %}
+{% set seoChecklist = [
+    "This page has a meta title and is (under 60 characters)",
+    "The page has a meta description (120 - 160 characters)",
+    "The page has an h1 heading tag",
+    "Content on the page is at least 300+ words",
+    "The page contains subheadings such as h2 and h3 tags.",
+    "The page contains 1 or more images",
+    "All images on this page have descriptive alt texts",
+    "There are links on this page that point to external or internal pages",
+    "The page has a social image",
+] %}
+
+{# ======================= #}
+{# TEMPLATE                #}
+{# ======================= #}
+{% if currentUser %}
+    <div 
+        id="cat-toolbar"
+        toolbar-data="toolbar" 
+        toolbar-on:keydown.meta.k.window="focusSearch" 
+        class="cat-toolbar"
+    >
+        <div class="cat-toolbar-main">
+            <div class="cat-toolbar-user cat-toolbar-chunk">
+                <div class="cat-toolbar-user-profile-picture">
+                    {% if currentUser.photo %}
+                        <img 
+                            src="{{ currentUser.fullName }}" 
+                            alt="Profile picture of {{ currentUser.fullName }}"
+                        >
+                    {% else %}
+                        {{ svg("@brammortier/craftauthortoolbar/web/icons/craftcms-icon.svg") }}
+                    {% endif %}
+                </div>
+
+                <div class="cat-toolbar-user-name">
+                    <p class="cat-typo-body-md cat-semi-bold">{{ currentUser.fullName }}</p>
+                    <p class="cat-typo-body-sm">{{ currentUser.email }}</p>
+                </div>
+
+                {{ svg("@brammortier/craftauthortoolbar/web/icons/chevron-down.svg") }}
+            </div>
+
+            <div class="cat-toolbar-action-buttons cat-toolbar-chunk">
+                <a href="{{ cpEditUrl }}" class="cat-button cat-typo-body-md">
+                    {{ svg("@brammortier/craftauthortoolbar/web/icons/pen.svg") }}
+
+                    {{ "Pagina bewerken"|t }}
+                </a>
+
+                <a href="" class="cat-button cat-typo-body-md">
+                    {{ svg("@brammortier/craftauthortoolbar/web/icons/plus.svg") }}
+
+                    {{ "Inhoud toevoegen"|t }}
+                </a>
+            </div>
+
+            <div class="cat-toolbar-search cat-toolbar-chunk">
+                <div class="cat-toolbar-search-bar">
+                    {{ svg("@brammortier/craftauthortoolbar/web/icons/search.svg") }}
+
+                    <input 
+                        id="cat-search"
+                        type="text" 
+                        placeholder="{{ "Search entries"|t }}"
+                        toolbar-model="searchQuery",
+                        toolbar-on:input="renderSearchResults"
+                    >
+
+                    <div class="cat-toolbar-search-bar-hotkey">
+                        {{ svg("@brammortier/craftauthortoolbar/web/icons/command.svg") }}
+
+                        <div class="cat-typo-body-sm uppercase">K</div>
+                    </div>
+                </div>
+
+                <div id="cat-search-results" class="cat-toolbar-search-results"></div>
+            </div>
+
+            <div class="cat-toolbar-seo-checklist cat-toolbar-chunk">
+                <div 
+                    class="cat-toolbar-seo-checklist-menu"
+                    toolbar-on:click.outside="seoChecklistMenuOpen = false"
+                    toolbar-on:escape.window="seoChecklistMenuOpen = false"
+                    toolbar-bind:class="{ 'open': seoChecklistMenuOpen }"
+                >
+                    <button 
+                        toolbar-on:click="seoChecklistMenuOpen = !seoChecklistMenuOpen" class="cat-toolbar-seo-checklist-menu-toggle"
+                    >
+                        <p class="cat-typo-body-md">{{ "SEO checklist"|t }}</p>
+
+                        <div class="cat-typo-body-md cat-semi-bold">11/12</div>
+
+                        {{ svg("@brammortier/craftauthortoolbar/web/icons/chevron-down.svg") }}
+                    </button>
+
+                    <div class="cat-toolbar-seo-checklist-menu-content">
+                        <ul class="cat-toolbar-seo-checklist-menu-list">
+                            {% for item in seoChecklist %}
+                                <li class="cat-toolbar-seo-checklist-menu-list-item checked">
+                                    {{ svg("@brammortier/craftauthortoolbar/web/icons/check.svg") }}
+
+                                    <p class="cat-typo-body-sm">{{ item }}</p>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cat-toolbar-bottom">
+            {{ svg("@brammortier/craftauthortoolbar/web/icons/globe.svg") }}
+
+            <p class="cat-typo-body-sm">{{ url }}</p>
+        </div>
+
+        <ul class="cat-toolbar-warnings-list">
+            <li class="cat-toolbar-warnings-list-item">
+                {{ svg("@brammortier/craftauthortoolbar/web/icons/warning.svg") }}
+
+                <p class="cat-typo-body-md">{{ "Je bent inhoud aan het bewerken op de testomgeving" }}</p>
+            </li>
+        </ul>
+    </div>
+{% endif %}
